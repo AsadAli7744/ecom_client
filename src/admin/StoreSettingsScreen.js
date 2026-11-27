@@ -13,9 +13,11 @@ export function StoreSettingsScreen({ storeId, currentUser }) {
   // Store Edit State
   const [storeName, setStoreName] = useState('');
   const [storeSlug, setStoreSlug] = useState('');
+  const [customDomain, setCustomDomain] = useState('');
   const [storeDescription, setStoreDescription] = useState('');
   const [storeActive, setStoreActive] = useState(true);
   const [savingStore, setSavingStore] = useState(false);
+  const [copiedSubdomain, setCopiedSubdomain] = useState(false);
 
   // Add Member Modal State
   const [isAddMemberOpen, setIsAddMemberOpen] = useState(false);
@@ -39,6 +41,7 @@ export function StoreSettingsScreen({ storeId, currentUser }) {
       setStore(sData);
       setStoreName(sData.name || '');
       setStoreSlug(sData.slug || '');
+      setCustomDomain(sData.customDomain || '');
       setStoreDescription(sData.description || '');
       setStoreActive(sData.isActive ?? true);
       setMembers(Array.isArray(mList) ? mList : []);
@@ -71,6 +74,7 @@ export function StoreSettingsScreen({ storeId, currentUser }) {
       const updated = await updateStore(storeId, {
         name: storeName.trim(),
         slug: storeSlug.trim(),
+        customDomain: customDomain.trim() || undefined,
         description: storeDescription.trim() || undefined,
         isActive: storeActive,
       });
@@ -246,14 +250,76 @@ export function StoreSettingsScreen({ storeId, currentUser }) {
 
               <div style={{ marginBottom: 14 }}>
                 <label style={{ display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 4 }}>
-                  Store URL Slug *
+                  Store Subdomain Slug *
+                </label>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <input
+                    type="text"
+                    required
+                    disabled={!canManageStaff}
+                    value={storeSlug}
+                    onChange={(e) => setStoreSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
+                    style={{
+                      flex: 1,
+                      padding: '8px 10px',
+                      borderRadius: 6,
+                      border: '1px solid #cbd5e1',
+                      fontSize: 13,
+                      boxSizing: 'border-box',
+                      fontFamily: 'monospace',
+                      background: canManageStaff ? '#fff' : '#f8fafc',
+                    }}
+                  />
+                  <span style={{ fontSize: 12, color: '#64748b', fontWeight: 600 }}>.yourplatform.com</span>
+                </div>
+                <div
+                  style={{
+                    marginTop: 6,
+                    padding: '8px 10px',
+                    borderRadius: 6,
+                    background: '#f8fafc',
+                    border: '1px solid #e2e8f0',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    fontSize: 12,
+                  }}
+                >
+                  <span style={{ color: '#0f172a', fontFamily: 'monospace' }}>
+                    🌐 https://{storeSlug || 'store'}.yourplatform.com
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard.writeText(`https://${storeSlug}.yourplatform.com`);
+                      setCopiedSubdomain(true);
+                      setTimeout(() => setCopiedSubdomain(false), 2000);
+                    }}
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      color: copiedSubdomain ? '#16a34a' : '#2563eb',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      fontSize: 11,
+                    }}
+                  >
+                    {copiedSubdomain ? '✓ Copied' : '📋 Copy Link'}
+                  </button>
+                </div>
+              </div>
+
+              {/* Custom Domain (e.g. from GoDaddy) */}
+              <div style={{ marginBottom: 14 }}>
+                <label style={{ display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 4 }}>
+                  Custom Domain (e.g. from GoDaddy)
                 </label>
                 <input
                   type="text"
-                  required
                   disabled={!canManageStaff}
-                  value={storeSlug}
-                  onChange={(e) => setStoreSlug(e.target.value)}
+                  placeholder="shop.yourbrand.com or www.yourbrand.com"
+                  value={customDomain}
+                  onChange={(e) => setCustomDomain(e.target.value.toLowerCase().trim())}
                   style={{
                     width: '100%',
                     padding: '8px 10px',
@@ -265,6 +331,26 @@ export function StoreSettingsScreen({ storeId, currentUser }) {
                     background: canManageStaff ? '#fff' : '#f8fafc',
                   }}
                 />
+                <div
+                  style={{
+                    marginTop: 6,
+                    padding: '8px 10px',
+                    borderRadius: 6,
+                    background: '#eff6ff',
+                    border: '1px solid #bfdbfe',
+                    fontSize: 11,
+                    color: '#1e40af',
+                    lineHeight: 1.4,
+                  }}
+                >
+                  <strong>💡 GoDaddy Custom Domain Setup:</strong>
+                  <br />
+                  1. In GoDaddy DNS Manager, add a <strong>CNAME</strong> record.
+                  <br />
+                  2. <strong>Host/Name:</strong> <code>shop</code> (or <code>www</code>) &rarr; <strong>Points to:</strong> <code>yourplatform.com</code>
+                  <br />
+                  3. Enter your domain above and click <strong>Save Store Details</strong>.
+                </div>
               </div>
 
               <div style={{ marginBottom: 14 }}>
